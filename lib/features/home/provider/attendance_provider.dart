@@ -90,8 +90,6 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
   ) {
     final today = _todayString();
 
-    // Server mengembalikan data bukan hari ini.
-    // Jangan gunakan check-in/check-out lama.
     if (_attendanceDate(serverAttendance) != today) {
       if (localAttendance != null &&
           _attendanceDate(localAttendance) == today &&
@@ -122,19 +120,15 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
         limitLate: serverAttendance.limitLate,
       );
     }
-    // Status cuti/libur dari server harus mengalahkan check-in lokal.
     if (serverAttendance.isLeave || serverAttendance.isOff) {
       return serverAttendance;
     }
 
-    // Server adalah data hari ini dan sudah punya check-in.
     if (serverAttendance.checkIn != null &&
         serverAttendance.checkIn!.isNotEmpty) {
       return serverAttendance;
     }
-
-    // Server hari ini tetapi check-in kosong.
-    // Jika local punya check-in hari ini, pertahankan.
+ 
     if (localAttendance != null &&
         _attendanceDate(localAttendance) == today &&
         localAttendance.checkIn != null &&
@@ -341,7 +335,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
     state = state.copyWith(attendance: attendance);
   }
 
-  Future<void> checkIn({
+  Future<bool> checkIn({
     required int employeeId,
     Uint8List? imageBytes,
     required double lat,
@@ -367,6 +361,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       );
 
       await _updateAttendanceAfterCheckIn();
+      return false;
     } on DioException catch (e) {
       final shouldSave = await _shouldSaveOffline(e);
 
@@ -386,11 +381,11 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       );
 
       await _updateAttendanceAfterCheckIn();
-      return;
+      return true; 
     }
   }
 
-  Future<void> checkOut({
+  Future<bool> checkOut({
     required int employeeId,
     Uint8List? imageBytes,
     required double lat,
@@ -415,6 +410,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       );
 
       await _updateAttendanceAfterCheckOut();
+      return false;
     } on DioException catch (e) {
       final shouldSave = await _shouldSaveOffline(e);
 
@@ -433,7 +429,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       );
 
       await _updateAttendanceAfterCheckOut();
-      return;
+      return true;
     }
   }
 
@@ -558,7 +554,6 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
 
     final now = DateTime.now();
 
-    // Jadwal masuk
     final checkInSchedule = DateTime(
       now.year,
       now.month,
@@ -568,10 +563,8 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       second,
     );
 
-    // Jadwal masuk + toleransi
     final lateLimit = checkInSchedule.add(Duration(minutes: toleransiLate));
 
-    // Tepat pada batas toleransi masih dianggap tidak terlambat.
     return now.isAfter(lateLimit);
   }
 

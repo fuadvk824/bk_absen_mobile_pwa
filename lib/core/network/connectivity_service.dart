@@ -8,6 +8,8 @@ class ConnectivityService {
   StreamSubscription? _subscription;
 
   void listen(void Function() onOnline) {
+    _subscription?.cancel();
+
     _subscription = connectivity.onConnectivityChanged.listen((results) {
       final isConnected = results.any((r) => r != ConnectivityResult.none);
 
@@ -17,7 +19,8 @@ class ConnectivityService {
     });
   }
 
-  void dispose() {
-    _subscription?.cancel();
+  Future<void> dispose() async {
+    await _subscription?.cancel();
+    _subscription = null;
   }
 }

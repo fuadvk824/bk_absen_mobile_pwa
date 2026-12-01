@@ -31,7 +31,6 @@ class _CheckInOutScreenState extends ConsumerState<CheckInOutScreen> {
   bool _isSubmitLoading = false;
   Uint8List? _imageBytes;
 
-  /// MAP
   final MapController _mapController = MapController();
   double? _distance;
   String _locationStatus = "-";
@@ -239,7 +238,7 @@ class _CheckInOutScreenState extends ConsumerState<CheckInOutScreen> {
       });
 
       try {
-        await notifier.checkIn(
+        final offline = await notifier.checkIn(
           employeeId: employeeId,
           imageBytes: _imageBytes!,
           lat: userLatLng!.latitude,
@@ -252,7 +251,7 @@ class _CheckInOutScreenState extends ConsumerState<CheckInOutScreen> {
 
         if (!mounted) return;
 
-        Navigator.pop(context, true);
+        Navigator.pop(context, offline);
       } on DioException catch (e) {
         if (!mounted) return;
 
@@ -288,6 +287,7 @@ class _CheckInOutScreenState extends ConsumerState<CheckInOutScreen> {
     });
 
     try {
+      bool savedOffline = false;
       if (isCheckedIn) {
         if (notifier.isBeforeCheckoutTime()) {
           final reason = await showDialog<String>(
@@ -305,7 +305,7 @@ class _CheckInOutScreenState extends ConsumerState<CheckInOutScreen> {
             return;
           }
 
-          await notifier.checkOut(
+         savedOffline = await notifier.checkOut(
             employeeId: employeeId,
             imageBytes: _imageBytes!,
             lat: userLatLng!.latitude,
@@ -315,7 +315,7 @@ class _CheckInOutScreenState extends ConsumerState<CheckInOutScreen> {
             earlyReason: reason,
           );
         } else {
-          await notifier.checkOut(
+          savedOffline = await notifier.checkOut(
             employeeId: employeeId,
             imageBytes: _imageBytes!,
             lat: userLatLng!.latitude,
@@ -325,7 +325,7 @@ class _CheckInOutScreenState extends ConsumerState<CheckInOutScreen> {
           );
         }
       } else {
-        await notifier.checkIn(
+         savedOffline = await notifier.checkIn(
           employeeId: employeeId,
           imageBytes: _imageBytes!,
           lat: userLatLng!.latitude,
@@ -337,7 +337,7 @@ class _CheckInOutScreenState extends ConsumerState<CheckInOutScreen> {
 
       if (!mounted) return;
 
-      Navigator.pop(context, true);
+      Navigator.pop(context, savedOffline);
     } on DioException catch (e) {
       if (!mounted) return;
 

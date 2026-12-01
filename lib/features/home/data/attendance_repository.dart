@@ -66,7 +66,6 @@ class AttendanceRepository {
   Future<UserModel?> getUser() async {
     try {
       final res = await DioClient.dio.get('/me');
-
       final data = Map<String, dynamic>.from(res.data);
 
       await CacheService.write("home_user", data);
@@ -97,7 +96,6 @@ class AttendanceRepository {
       final attendance = CheckInOutModel.fromJson(data);
       final attendanceDate = attendance.tanggal.toString().split(' ').first;
 
-      // Server mengembalikan attendance hari ini.
       if (attendanceDate == today) {
         await CacheService.write("attendance_today", {
           "tanggal": attendance.tanggal,
@@ -113,8 +111,6 @@ class AttendanceRepository {
         return attendance;
       }
 
-      // Server mengembalikan attendance kemarin.
-      // Jangan masukkan data tersebut sebagai attendance hari ini.
       return CheckInOutModel(
         tanggal: today,
         checkIn: null,
@@ -133,10 +129,8 @@ class AttendanceRepository {
       }
 
       final cacheMap = Map<String, dynamic>.from(cache);
-
       final cacheTanggal = cacheMap['tanggal']?.toString().split(' ').first;
 
-      // Cache bukan hari ini.
       if (cacheTanggal != today) {
         return CheckInOutModel(
           tanggal: today,
@@ -171,6 +165,7 @@ class AttendanceRepository {
       "longitude_checkin": lng,
       "distance_checkin": distance,
       "location_status": locationStatus,
+       "device": "pwa-v",
     };
 
     if (imageBytes != null && imageBytes.isNotEmpty) {
@@ -220,6 +215,7 @@ class AttendanceRepository {
       "longitude_checkout": lng,
       "distance_checkout": distance,
       "location_status": locationStatus,
+      "device": "pwa-v",
     };
 
     if (imageBytes != null && imageBytes.isNotEmpty) {
