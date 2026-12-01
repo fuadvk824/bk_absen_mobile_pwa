@@ -27,7 +27,6 @@ class UpdateDialog extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Icon Header
               Container(
                 width: 90,
                 height: 90,
@@ -44,7 +43,6 @@ class UpdateDialog extends StatelessWidget {
 
               const SizedBox(height: 20),
 
-              // Title
               const Text(
                 "Update Tersedia",
                 style: TextStyle(
@@ -55,7 +53,6 @@ class UpdateDialog extends StatelessWidget {
 
               const SizedBox(height: 10),
 
-              // Version Badge
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
@@ -76,7 +73,6 @@ class UpdateDialog extends StatelessWidget {
 
               const SizedBox(height: 20),
 
-              // Message
               Text(
                 message ??
                     "Versi terbaru aplikasi tersedia. Silakan perbarui untuk mendapatkan fitur dan perbaikan terbaru.",
@@ -89,7 +85,6 @@ class UpdateDialog extends StatelessWidget {
 
               const SizedBox(height: 24),
 
-              // Button
               SizedBox(
                 width: double.infinity,
                 height: 52,

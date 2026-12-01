@@ -135,8 +135,6 @@ class _LetterItemState extends State<LetterItem> {
     try {
       String downloadUrl = oldPdfUrl.trim();
 
-      // Jika surat belum dibaca, panggil API untuk
-      // menandai surat dibaca dan mendapatkan URL PDF terbaru.
       if (!_isRead) {
         final newPdfUrl = await widget.onRead?.call();
 
@@ -149,7 +147,6 @@ class _LetterItemState extends State<LetterItem> {
         downloadUrl = newPdfUrl.trim();
       }
 
-      // Validasi URL PDF.
       final uri = Uri.tryParse(downloadUrl);
 
       if (uri == null ||
@@ -158,7 +155,6 @@ class _LetterItemState extends State<LetterItem> {
         throw Exception('URL PDF tidak valid');
       }
 
-      // Buka PDF di tab browser baru.
       final launched = await launchUrl(
         uri,
         webOnlyWindowName: '_blank',
@@ -169,9 +165,7 @@ class _LetterItemState extends State<LetterItem> {
       }
 
       if (!mounted) return;
-
-      // Perbarui status lokal setelah API berhasil
-      // dan browser menerima permintaan membuka PDF.
+ 
       if (!_isRead) {
         setState(() {
           _isRead = true;
@@ -232,7 +226,6 @@ class _LetterItemState extends State<LetterItem> {
         child: IntrinsicHeight(
           child: Row(
             children: [
-              // Tanggal surat.
               Container(
                 width: 60,
                 decoration: BoxDecoration(
@@ -279,7 +272,6 @@ class _LetterItemState extends State<LetterItem> {
 
               const SizedBox(width: 15),
 
-              // Informasi surat.
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -371,7 +363,6 @@ class _LetterItemState extends State<LetterItem> {
 
                     const SizedBox(height: 2),
 
-                    // Tombol buka PDF.
                     if (widget.letter.pdfUrl != null &&
                         widget.letter.pdfUrl!.isNotEmpty)
                       SizedBox(

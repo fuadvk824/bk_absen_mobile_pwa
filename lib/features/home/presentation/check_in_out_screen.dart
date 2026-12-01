@@ -517,7 +517,6 @@ class _CheckInOutScreenState extends ConsumerState<CheckInOutScreen> {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              /// FOTO
                               PanelLeft(
                                 imageBytes: _imageBytes,
                                 onOpenCamera: _openCamera,
@@ -525,7 +524,6 @@ class _CheckInOutScreenState extends ConsumerState<CheckInOutScreen> {
 
                               const SizedBox(width: 20),
 
-                              /// ACTION
                               PanelRight(
                                 data: data,
                                 distance: _distance,

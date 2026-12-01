@@ -26,7 +26,6 @@ class CustomDialog {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // ICON
               Container(
                 padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
@@ -42,7 +41,6 @@ class CustomDialog {
 
               const SizedBox(height: 20),
 
-              // TITLE
               Text(
                 title,
                 style: const TextStyle(
@@ -53,7 +51,6 @@ class CustomDialog {
 
               const SizedBox(height: 10),
 
-              // MESSAGE
               Text(
                 message,
                 textAlign: TextAlign.center,
@@ -62,7 +59,6 @@ class CustomDialog {
 
               const SizedBox(height: 25),
 
-              // BUTTONS
               Row(
                 children: [
                   Expanded(

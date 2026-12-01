@@ -229,7 +229,6 @@ class _OfflineAttendanceCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            // Header
             Row(
               children: [
                 Container(
@@ -315,7 +314,6 @@ class _OfflineAttendanceCard extends StatelessWidget {
 
             const SizedBox(height: 14),
 
-            // Information
             Row(
               children: [
                 Expanded(

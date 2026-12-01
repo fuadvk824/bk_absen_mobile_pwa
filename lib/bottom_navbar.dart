@@ -2,7 +2,6 @@ import 'dart:ui';
 import 'package:bk_absen/features/auth/presentation/auth_login_screen.dart';
 import 'package:bk_absen/features/auth/provider/auth_provider.dart';
 import 'package:bk_absen/features/calendar/presentation/calendar_screen.dart';
-// import 'package:bk_absen/features/category/koperasi.dart';
 import 'package:bk_absen/features/category/menu.dart';
 import 'package:bk_absen/features/category/profile.dart';
 import 'package:bk_absen/features/home/presentation/home_screen.dart';
@@ -79,7 +78,6 @@ class _BottomNavbarState extends ConsumerState<BottomNavbar> {
       extendBody: true,
       backgroundColor: const Color(0xffF8FAFC),
 
-      /// SWIPE PAGE VIEW
       body: PageView(
         controller: _pageController,
         physics: const BouncingScrollPhysics(),

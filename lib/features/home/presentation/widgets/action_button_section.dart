@@ -42,7 +42,6 @@ class _ActionButtonSectionState extends State<ActionButtonSection>
   void didUpdateWidget(covariant ActionButtonSection oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    //  start looping
     if (widget.isLoading && !_controller.isAnimating) {
       _controller.repeat();
     }
@@ -65,7 +64,6 @@ class _ActionButtonSectionState extends State<ActionButtonSection>
       }
     });
 
-    // tetap panggil parent (biar logic jalan)
     widget.onTap?.call();
   }
 
@@ -83,7 +81,6 @@ class _ActionButtonSectionState extends State<ActionButtonSection>
         alignment: Alignment.center,
         clipBehavior: Clip.none,
         children: [
-          ///  WAVE ANIMATION
           Positioned.fill(
             child: IgnorePointer(
               child: OverflowBox(
@@ -94,7 +91,6 @@ class _ActionButtonSectionState extends State<ActionButtonSection>
                 child: AnimatedBuilder(
                   animation: _controller,
                   builder: (context, _) {
-                    //  BELUM LOADING → JANGAN TAMPILKAN WAVE SAMA SEKALI
                     if (!widget.isLoading) {
                       return const SizedBox.shrink();
                     }
@@ -136,7 +132,6 @@ class _ActionButtonSectionState extends State<ActionButtonSection>
             ),
           ),
 
-          ///  BACKGROUND CIRCLES
           _buildOuterCircle(220),
           _buildOuterCircle(200),
           _buildOuterCircle(180),

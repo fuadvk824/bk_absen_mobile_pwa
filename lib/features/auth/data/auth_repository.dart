@@ -92,7 +92,6 @@ class AuthRepository {
     try {
       await DioClient.dio.post('/logout');
     } catch (_) {
-      // Tetap logout lokal walaupun server tidak tersedia
     }
 
     await TokenManager.clear();

@@ -67,7 +67,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
   }
 
-  /// Mengecek apakah server /health aktif.
   Future<void> _refreshConnectionState() async {
     if (_checkingServer) return;
 

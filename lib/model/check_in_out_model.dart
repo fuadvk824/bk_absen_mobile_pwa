@@ -5,7 +5,7 @@ class CheckInOutModel {
   final String? totalWaktu;
   final bool isOff;
   final bool isLeave;
-  final String? limitLate; //tambahan
+  final String? limitLate; 
   final bool hasShift;
 
   CheckInOutModel({
@@ -15,7 +15,7 @@ class CheckInOutModel {
     this.totalWaktu,
     required this.isOff,
     this.isLeave = false,
-    this.limitLate, //tambahan
+    this.limitLate, 
     this.hasShift = false,
   });
 
@@ -27,7 +27,7 @@ class CheckInOutModel {
       totalWaktu: json['total_waktu'],
       isOff: json['is_off'] ?? false,
       isLeave: json['is_leave'] ?? false,
-      limitLate: json['limit_late'], //tambahan
+      limitLate: json['limit_late'],  
       hasShift: json['has_shift'] ?? false,
     );
   }

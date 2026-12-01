@@ -14,9 +14,6 @@ class OfficeModel {
       latitude: json['latitude'],
       longitude: json['longitude'],
       radius: json['radius'],
-      // latitude: (json['latitude'] ?? 0).toDouble(),
-      // longitude: (json['longitude'] ?? 0).toDouble(),
-      // radius: (json['radius'] ?? 0).toDouble(),
     );
   }
 
