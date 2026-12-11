@@ -1,5 +1,6 @@
 import 'package:bk_absen/core/network/server_checker.dart';
 import 'package:bk_absen/features/home/provider/attendance_provider.dart';
+import 'package:bk_absen/features/notification/provider/notification_provider.dart';
 import 'package:bk_absen/offline/models/offline_attendance_model.dart';
 import 'package:bk_absen/offline/provider/sync_provider.dart';
 import 'package:bk_absen/utils/app_colors.dart';
@@ -64,6 +65,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
       if (!mounted) return;
       await _refreshConnectionState();
+
+      if (!mounted) return;
+      ref.invalidate(unreadCountProvider);
     }
   }
 
@@ -125,7 +129,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       await Future.wait([Future.delayed(const Duration(milliseconds: 800))]);
 
       if (!mounted) return;
-
       final savedOffline = await Navigator.push<bool>(
         context,
         MaterialPageRoute(builder: (_) => const CheckInOutScreen()),
@@ -170,6 +173,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
       if (!mounted) return;
       await ref.read(attendanceProvider.notifier).load();
+
+      if (!mounted) return;
+      ref.invalidate(unreadCountProvider);
     } catch (e) {
       if (mounted) {
         ToastHelper.error(context, message: 'Gagal melakukan sinkronisasi: $e');
@@ -226,6 +232,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     final isOff = state.attendance?.isOff ?? false;
     final hasShift = state.attendance?.hasShift ?? true;
+    final isScheduleReady = state.attendance?.isScheduleReady ?? false;
 
     final date = DateFormat(
       'EEEE, dd MMMM yyyy',
@@ -246,146 +253,138 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        bottom: false,
-        child: ValueListenableBuilder<Box<OfflineAttendanceModel>>(
-          valueListenable: _offlineBox.listenable(),
-          builder: (context, box, _) {
-            final showHolidayReminder =
-                _shouldShowHolidayReminder() && !_isHolidayReminderDismissed;
-            final showRefreshDialog =
-                _shouldShowRefreshBanner(box) &&
-                !_isRefreshDialogDismissed &&
-                !showHolidayReminder;
 
-            return Stack(
-              children: [
-                SafeArea(
-                  bottom: false,
-                  child: RefreshIndicator(
-                    onRefresh: _handleRefresh,
+      body: ValueListenableBuilder<Box<OfflineAttendanceModel>>(
+        valueListenable: _offlineBox.listenable(),
+        builder: (context, box, _) {
+       
+          final showHolidayReminder =
+              _shouldShowHolidayReminder() && !_isHolidayReminderDismissed;
 
-                    child: CustomScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      slivers: [
-                        SliverToBoxAdapter(
-                          child: HeaderSection(
-                            user: state.user,
-                            onRefresh: _handleRefresh,
-                            isRefreshing: _isRefreshing,
+          final showRefreshDialog =
+              _shouldShowRefreshBanner(box) &&
+              !_isRefreshDialogDismissed &&
+              !showHolidayReminder;
+
+          return Stack(
+            children: [
+              SafeArea(
+                bottom: false,
+                child: RefreshIndicator(
+                  onRefresh: _handleRefresh,
+                  
+                  child: CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: HeaderSection(user: state.user!),
+                      ),
+
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            top: responsiveTopSpace,
+                            bottom: bottomSafe + 30,
+                          ),
+                          child: Column(
+                            children: [
+                              TimeSection(
+                                time: notifier.getShiftTime(),
+                                date: date,
+                              ),
+
+                              const Spacer(),
+
+                              ActionButtonSection(
+                                label: notifier.getButton(),
+                                isLoading: isPreparing,
+                                onTap: (isOff || !hasShift || !isScheduleReady)
+                                    ? null
+                                    : _handleActionTap,
+                              ),
+
+                              const Spacer(),
+
+                              InfoSection(attendance: state.attendance),
+                            ],
                           ),
                         ),
-
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                              top: responsiveTopSpace,
-                              bottom: bottomSafe + 30,
-                            ),
-                            child: Column(
-                              children: [
-                                TimeSection(
-                                  time: notifier.getShiftTime(),
-                                  date: date,
-                                ),
-
-                                const Spacer(),
-
-                                ActionButtonSection(
-                                  label: notifier.getButton(),
-                                  isLoading: isPreparing,
-                                  onTap: (isOff || !hasShift)
-                                      ? null
-                                      : _handleActionTap,
-                                ),
-
-                                const Spacer(),
-
-                                InfoSection(attendance: state.attendance),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-                if (showRefreshDialog) ...[
-                  Positioned.fill(
-                    child: Container(
-                      color: Colors.black.withValues(alpha: 0.55),
-                    ),
-                  ),
+              ),
 
-                  Positioned.fill(
-                    child: SyncDialog(
-                      title: 'Sinkronisasi Diperlukan',
-                      description:
-                          'Absensi Anda sebelumnya tersimpan di perangkat ini '
-                          'karena server sedang tidak dapat diakses.\n\n'
-                          'Saat ini koneksi ke server sudah kembali. '
-                          'Silakan lakukan sinkronisasi agar data absensi '
-                          'Anda terkirim ke server dan terbaca oleh HRD.',
-                      infoTitle: 'Informasi Data Absensi',
-                      infoDescription:
-                          'Silakan periksa menu Queue untuk mengetahui '
-                          'apakah masih ada data absensi yang tersimpan '
-                          'di perangkat dan belum terkirim ke server.',
-                      isRefreshing: _isRefreshing,
-                      onClose: () {
-                        setState(() {
-                          _isRefreshDialogDismissed = true;
-                        });
-                      },
-                      onRefresh: () async {
-                        await _handleRefresh();
+              if (showRefreshDialog) ...[
+                Positioned.fill(
+                  child: Container(color: Colors.black.withValues(alpha: 0.55)),
+                ),
 
-                        if (!mounted) return;
+                Positioned.fill(
+                  child: SyncDialog(
+                    title: 'Sinkronisasi Diperlukan',
+                    description:
+                        'Absensi Anda sebelumnya tersimpan di perangkat ini '
+                        'karena server sedang tidak dapat diakses.\n\n'
+                        'Saat ini koneksi ke server sudah kembali. '
+                        'Silakan lakukan sinkronisasi agar data absensi '
+                        'Anda terkirim ke server dan terbaca oleh HRD.',
+                    infoTitle: 'Informasi Data Absensi',
+                    infoDescription:
+                        'Silakan periksa menu Queue untuk mengetahui '
+                        'apakah masih ada data absensi yang tersimpan '
+                        'di perangkat dan belum terkirim ke server.',
+                    isRefreshing: _isRefreshing,
+                    onClose: () {
+                      setState(() {
+                        _isRefreshDialogDismissed = true;
+                      });
+                    },
+                    onRefresh: () async {
+                      await _handleRefresh();
 
-                        setState(() {
-                          _isRefreshDialogDismissed = true;
-                        });
-                      },
-                    ),
-                  ),
-                ],
-                if (showHolidayReminder) ...[
-                  Positioned.fill(
-                    child: Container(
-                      color: Colors.black.withValues(alpha: 0.55),
-                    ),
-                  ),
+                      if (!mounted) return;
 
-                  Positioned.fill(
-                    child: SyncDialog(
-                      title: 'Pengingat Pengajuan Hari Libur',
-                      description:
-                          'Kami mengingatkan Anda untuk segera '
-                          'melakukan pengajuan hari libur melalui '
-                          'menu Kategori pada bagian Jadwal Libur.\n\n'
-                          'Pastikan pengajuan hari libur Anda sudah '
-                          'dilakukan sebelum batas waktu yang ditentukan.',
-                      infoTitle: 'Batas Waktu Pengajuan',
-                      infoDescription:
-                          'Pengajuan hari libur paling lambat dilakukan '
-                          'pada tanggal 24 setiap bulannya.\n\n'
-                          'Mohon segera lakukan pengajuan agar jadwal '
-                          'hari libur Anda dapat diproses tepat waktu.',
-                      onClose: () {
-                        setState(() {
-                          _isHolidayReminderDismissed = true;
-                        });
-                      },
-                    ),
+                      setState(() {
+                        _isRefreshDialogDismissed = true;
+                      });
+                    },
                   ),
-                ],
+                ),
               ],
-            );
-          },
-        ),
+              if (showHolidayReminder) ...[
+                Positioned.fill(
+                  child: Container(color: Colors.black.withValues(alpha: 0.55)),
+                ),
+
+                Positioned.fill(
+                  child: SyncDialog(
+                    title: 'Pengingat Pengajuan Hari Libur',
+                    description:
+                        'Kami mengingatkan Anda untuk segera '
+                        'melakukan pengajuan hari libur melalui '
+                        'menu Kategori pada bagian Jadwal Libur.\n\n'
+                        'Pastikan pengajuan hari libur Anda sudah '
+                        'dilakukan sebelum batas waktu yang ditentukan.',
+                    infoTitle: 'Batas Waktu Pengajuan',
+                    infoDescription:
+                        'Pengajuan hari libur paling lambat dilakukan '
+                        'pada tanggal 24 setiap bulannya.\n\n'
+                        'Mohon segera lakukan pengajuan agar jadwal '
+                        'hari libur Anda dapat diproses tepat waktu.',
+                    onClose: () {
+                      setState(() {
+                        _isHolidayReminderDismissed = true;
+                      });
+                    },
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
 }
- 
