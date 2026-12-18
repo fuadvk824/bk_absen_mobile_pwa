@@ -9,9 +9,9 @@ class ServerChecker {
       final response = await DioClient.dio.get(
         "/health",
         options: Options(
-          connectTimeout: const Duration(seconds: 3),
-          sendTimeout: const Duration(seconds: 3),
-          receiveTimeout: const Duration(seconds: 3),
+          connectTimeout: const Duration(seconds: 2),
+          sendTimeout: const Duration(seconds: 2),
+          receiveTimeout: const Duration(seconds: 2),
         ),
       );
 

@@ -83,8 +83,10 @@ class _NotificationItemWidgetState extends State<NotificationItemWidget> {
 
       case 'overtime':
         return 'Lihat Lembur';
+
       case 'sp':
         return 'Lihat Detail SP';
+        
       default:
         return 'Lihat Detail';
     }

@@ -1,3 +1,4 @@
+
 import 'dart:typed_data';
 
 import 'package:bk_absen/features/leave/presentation/widgets/leave_form_bottom_sheet.dart';
@@ -31,26 +32,25 @@ class _LeaveScreenState extends ConsumerState<LeaveScreen> {
       ),
       builder: (_) {
         return LeaveFormBottomSheet(
-          onSubmit:
-              ({
-                required int leaveCategoryId,
-                required String startDate,
-                required String endDate,
-                required String reason,
-                String? fileName,
-                Uint8List? fileBytes,
-              }) async {
-                final notifier = ref.read(leaveProvider.notifier);
+          onSubmit: ({
+            required int leaveCategoryId,
+            required String startDate,
+            required String endDate,
+            required String reason,
+            String? fileName,
+            Uint8List? fileBytes,
+          }) async {
+            final notifier = ref.read(leaveProvider.notifier);
 
-                return notifier.submit(
-                  leaveCategoryId: leaveCategoryId,
-                  startDate: startDate,
-                  endDate: endDate,
-                  reason: reason,
-                  fileName: fileName,
-                  fileBytes: fileBytes,
-                );
-              },
+            return notifier.submit(
+              leaveCategoryId: leaveCategoryId,
+              startDate: startDate,
+              endDate: endDate,
+              reason: reason,
+              fileName: fileName,
+              fileBytes: fileBytes,
+            );
+          },
         );
       },
     );
@@ -63,6 +63,7 @@ class _LeaveScreenState extends ConsumerState<LeaveScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+
       appBar: AppBar(
         centerTitle: true,
         title: Text(
@@ -87,6 +88,7 @@ class _LeaveScreenState extends ConsumerState<LeaveScreen> {
           ),
         ],
       ),
+
       body: state.isLoading
           ? const Center(
               child: CircularProgressIndicator(),
@@ -195,71 +197,77 @@ class _LeaveScreenState extends ConsumerState<LeaveScreen> {
   }
 
   Widget _buildBalances(List<LeaveBalanceModel> balances) {
-    return SizedBox(
-      height: 130,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        itemCount: balances.length,
-        itemBuilder: (context, index) {
-          final b = balances[index];
+    return Container(
+      width: double.infinity,
+      color: Colors.white,
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      margin: const EdgeInsets.only(bottom: 8),
+      child: SizedBox(
+        height: 130,
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          itemCount: balances.length,
+          itemBuilder: (context, index) {
+            final b = balances[index];
 
-          return Container(
-            width: 150,
-            margin: const EdgeInsets.symmetric(
-              horizontal: 4,
-              vertical: 10,
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 10,
-            ),
-            decoration: BoxDecoration(
-              color: b.remainingDays == 0
-                  ? AppColors.dark
-                  : AppColors.primary,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Text(
-                    b.leaveName,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
+            return Container(
+              width: 150,
+              margin: const EdgeInsets.symmetric(
+                horizontal: 4,
+                vertical: 10,
+              ),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
+              decoration: BoxDecoration(
+                color: b.remainingDays == 0
+                    ? AppColors.dark
+                    : AppColors.primary,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text(
+                      b.leaveName,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
-                ),
 
-                const SizedBox(height: 6),
+                  const SizedBox(height: 6),
 
-                Text(
-                  "${b.remainingDays} hari",
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                  Text(
+                    "${b.remainingDays} hari",
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
 
-                const SizedBox(height: 2),
+                  const SizedBox(height: 2),
 
-                Text(
-                  "${b.usedDays}/${b.totalQuota}",
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 14,
+                  Text(
+                    "${b.usedDays}/${b.totalQuota}",
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                    ),
                   ),
-                ),
-              ],
-            ),
-          );
-        },
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

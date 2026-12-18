@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:bk_absen/core/network/server_checker.dart';
 import 'package:bk_absen/core/storage/cache_service.dart';
+import 'package:bk_absen/features/auth/provider/auth_provider.dart';
 import 'package:bk_absen/features/home/data/attendance_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,15 +31,26 @@ class AttendanceState {
   }
 }
 
+// final attendanceProvider =
+//     StateNotifierProvider<AttendanceNotifier, AttendanceState>(
+//       (ref) => AttendanceNotifier(ref.read(attendanceRepositoryProvider)),
+//     );
 final attendanceProvider =
     StateNotifierProvider<AttendanceNotifier, AttendanceState>(
-      (ref) => AttendanceNotifier(ref.read(attendanceRepositoryProvider)),
+      (ref) => AttendanceNotifier(ref.read(attendanceRepositoryProvider), ref),
     );
 
+// class AttendanceNotifier extends StateNotifier<AttendanceState> {
+//   final AttendanceRepository repo;
+
+//   AttendanceNotifier(this.repo) : super(AttendanceState()) {
+//     load();
+//   }
 class AttendanceNotifier extends StateNotifier<AttendanceState> {
   final AttendanceRepository repo;
+  final Ref ref;
 
-  AttendanceNotifier(this.repo) : super(AttendanceState()) {
+  AttendanceNotifier(this.repo, this.ref) : super(AttendanceState()) {
     load();
   }
 
@@ -107,6 +119,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
           hasShift: localAttendance.hasShift,
           limitLate: localAttendance.limitLate,
           isScheduleReady: serverAttendance.isScheduleReady,
+           isSubmitHoliday: serverAttendance.isSubmitHoliday,
         );
       }
 
@@ -120,6 +133,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
         hasShift: serverAttendance.hasShift,
         limitLate: serverAttendance.limitLate,
         isScheduleReady: serverAttendance.isScheduleReady,
+         isSubmitHoliday: serverAttendance.isSubmitHoliday,
       );
     }
     if (serverAttendance.isLeave || serverAttendance.isOff) {
@@ -145,6 +159,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
         hasShift: serverAttendance.hasShift,
         limitLate: serverAttendance.limitLate,
         isScheduleReady: serverAttendance.isScheduleReady,
+          isSubmitHoliday: serverAttendance.isSubmitHoliday,
       );
     }
 
@@ -157,7 +172,10 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
     state = state.copyWith(isLoading: true);
 
     try {
-      final user = await repo.getUser();
+      // final user = await repo.getUser();
+       await ref.read(authProvider.notifier).loadUser();
+
+      final user = ref.read(authProvider).value;
       final serverAttendance = await repo.getToday();
 
       CheckInOutModel? finalAttendance;
@@ -175,6 +193,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
           'has_shift': finalAttendance.hasShift,
           'limit_late': finalAttendance.limitLate,
           'is_schedule_ready': finalAttendance.isScheduleReady,
+          'is_submit_holiday': finalAttendance.isSubmitHoliday,
         });
       } else {
         finalAttendance = localAttendance;
@@ -284,6 +303,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       hasShift: current?.hasShift ?? true,
       limitLate: current?.limitLate,
       isScheduleReady: current?.isScheduleReady ?? false,
+      isSubmitHoliday: current?.isSubmitHoliday ?? false,
     );
 
     await CacheService.write("attendance_today", {
@@ -296,6 +316,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       "has_shift": attendance.hasShift,
       "limit_late": attendance.limitLate,
       "is_schedule_ready": attendance.isScheduleReady,
+       "is_submit_holiday": attendance.isSubmitHoliday,
     });
 
     state = state.copyWith(attendance: attendance);
@@ -326,6 +347,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       hasShift: true,
       limitLate: state.attendance?.limitLate,
       isScheduleReady: state.attendance?.isScheduleReady ?? false,
+       isSubmitHoliday: state.attendance?.isSubmitHoliday ?? false,
     );
 
     await CacheService.write("attendance_today", {
@@ -338,6 +360,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       "has_shift": attendance.hasShift,
       "limit_late": attendance.limitLate,
       "is_schedule_ready": attendance.isScheduleReady,
+        "is_submit_holiday": attendance.isSubmitHoliday,
     });
 
     state = state.copyWith(attendance: attendance);

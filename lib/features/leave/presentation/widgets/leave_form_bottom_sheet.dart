@@ -1,7 +1,9 @@
+
 import 'dart:typed_data';
 
 import 'package:bk_absen/features/leave/provider/leave_provider.dart';
 import 'package:bk_absen/model/leave_category_model.dart';
+import 'package:bk_absen/utils/app_colors.dart';
 import 'package:bk_absen/utils/toast_helper.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -13,19 +15,22 @@ class LeaveFormBottomSheet extends ConsumerStatefulWidget {
     required String startDate,
     required String endDate,
     required String reason,
-    Uint8List? fileBytes,
     String? fileName,
-  })
-  onSubmit;
+    Uint8List? fileBytes,
+  }) onSubmit;
 
-  const LeaveFormBottomSheet({super.key, required this.onSubmit});
+  const LeaveFormBottomSheet({
+    super.key,
+    required this.onSubmit,
+  });
 
   @override
   ConsumerState<LeaveFormBottomSheet> createState() =>
       _LeaveFormBottomSheetState();
 }
 
-class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
+class _LeaveFormBottomSheetState
+    extends ConsumerState<LeaveFormBottomSheet> {
   final TextEditingController reasonController = TextEditingController();
 
   DateTime? selectedDate;
@@ -45,9 +50,7 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
   }
 
   Future<void> _submit() async {
-    if (!isFormValid) {
-      return;
-    }
+    if (!isFormValid || isSubmitting) return;
 
     final startDateStr =
         "${selectedDate!.year}-"
@@ -58,6 +61,10 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
         "${endDate!.year}-"
         "${endDate!.month.toString().padLeft(2, '0')}-"
         "${endDate!.day.toString().padLeft(2, '0')}";
+
+    setState(() {
+      isSubmitting = true;
+    });
 
     try {
       final message = await widget.onSubmit(
@@ -71,7 +78,11 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
 
       if (!mounted) return;
 
-      ToastHelper.success(context, title: 'Berhasil', message: message);
+      ToastHelper.success(
+        context,
+        title: 'Berhasil',
+        message: message,
+      );
 
       Navigator.pop(context);
     } catch (e) {
@@ -82,6 +93,12 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
         title: 'Gagal',
         message: e.toString().replaceAll("Exception: ", ""),
       );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSubmitting = false;
+        });
+      }
     }
   }
 
@@ -93,11 +110,7 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
         allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
       );
 
-      if (!mounted) return;
-
-      if (result == null) {
-        return;
-      }
+      if (!mounted || result == null) return;
 
       final pickedFile = result.files.single;
 
@@ -145,7 +158,15 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final categoriesAsync = ref.watch(leaveCategoryProvider);
+    final period = ref.watch(leavePeriodProvider);
+
+    final categoryDate = period.formatDate(
+      selectedDate ?? period.initialDate,
+    );
+
+    final categoriesAsync = ref.watch(
+      leaveCategoryProvider(categoryDate),
+    );
 
     return Padding(
       padding: EdgeInsets.only(
@@ -161,7 +182,45 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
           children: [
             const Text(
               "Pengajuan Cuti",
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.green.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: Colors.green.withValues(alpha: 0.2),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Periode Cuti ${period.startDate.year}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: Colors.green,
+                    ),
+                  ),
+
+                  const SizedBox(height: 4),
+
+                  Text(
+                    '${period.startDateString} sampai ${period.endDateString}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey.shade700,
+                    ),
+                  ),
+                ],
+              ),
             ),
 
             const SizedBox(height: 20),
@@ -222,7 +281,9 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                    ),
                   ),
                 );
               },
@@ -246,25 +307,30 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
                       const SizedBox(height: 6),
 
                       InkWell(
-                        onTap: () async {
-                          final picked = await showDatePicker(
-                            context: context,
-                            firstDate: DateTime(2024),
-                            lastDate: DateTime(2100),
-                            initialDate: selectedDate ?? DateTime.now(),
-                          );
+                        onTap: isSubmitting
+                            ? null
+                            : () async {
+                                final picked = await showDatePicker(
+                                  context: context,
+                                  firstDate: period.startDate,
+                                  lastDate: period.endDate,
+                                  initialDate:
+                                      selectedDate ?? period.initialDate,
+                                );
 
-                          if (picked != null) {
-                            setState(() {
-                              selectedDate = picked;
+                                if (picked != null) {
+                                  setState(() {
+                                    selectedDate = picked;
 
-                              if (endDate != null &&
-                                  endDate!.isBefore(picked)) {
-                                endDate = null;
-                              }
-                            });
-                          }
-                        },
+                                    selectedCategory = null;
+
+                                    if (endDate != null &&
+                                        endDate!.isBefore(picked)) {
+                                      endDate = null;
+                                    }
+                                  });
+                                }
+                              },
                         child: _dateField(
                           selectedDate?.toString().split(" ")[0],
                           "Pilih",
@@ -288,21 +354,26 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
                       const SizedBox(height: 6),
 
                       InkWell(
-                        onTap: () async {
-                          final picked = await showDatePicker(
-                            context: context,
-                            firstDate: selectedDate ?? DateTime(2024),
-                            lastDate: DateTime(2100),
-                            initialDate:
-                                endDate ?? selectedDate ?? DateTime.now(),
-                          );
+                        onTap: isSubmitting
+                            ? null
+                            : () async {
+                                final picked = await showDatePicker(
+                                  context: context,
+                                  firstDate:
+                                      selectedDate ?? period.startDate,
+                                  lastDate: period.endDate,
+                                  initialDate:
+                                      endDate ??
+                                      selectedDate ??
+                                      period.initialDate,
+                                );
 
-                          if (picked != null) {
-                            setState(() {
-                              endDate = picked;
-                            });
-                          }
-                        },
+                                if (picked != null) {
+                                  setState(() {
+                                    endDate = picked;
+                                  });
+                                }
+                              },
                         child: _dateField(
                           endDate?.toString().split(" ")[0],
                           "Pilih",
@@ -321,7 +392,10 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
                 padding: EdgeInsets.only(top: 8),
                 child: Text(
                   "Tanggal selesai harus setelah tanggal mulai",
-                  style: TextStyle(color: Colors.red, fontSize: 12),
+                  style: TextStyle(
+                    color: Colors.red,
+                    fontSize: 12,
+                  ),
                 ),
               ),
 
@@ -335,14 +409,16 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
             const SizedBox(height: 6),
 
             InkWell(
-              onTap: _pickFile,
+              onTap: isSubmitting ? null : _pickFile,
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 14,
                 ),
                 decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey.shade300),
+                  border: Border.all(
+                    color: Colors.grey.shade300,
+                  ),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
@@ -362,7 +438,10 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
                       ),
                     ),
 
-                    const Icon(Icons.upload_file, size: 18),
+                    const Icon(
+                      Icons.upload_file,
+                      size: 18,
+                    ),
                   ],
                 ),
               ),
@@ -370,13 +449,17 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
 
             const SizedBox(height: 16),
 
-            const Text("Alasan", style: TextStyle(fontWeight: FontWeight.w500)),
+            const Text(
+              "Alasan",
+              style: TextStyle(fontWeight: FontWeight.w500),
+            ),
 
             const SizedBox(height: 6),
 
             TextField(
               controller: reasonController,
               maxLines: 3,
+              enabled: !isSubmitting,
               decoration: InputDecoration(
                 hintText: "Masukkan alasan...",
                 border: OutlineInputBorder(
@@ -395,6 +478,8 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -402,24 +487,15 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
                 ),
                 onPressed: (!isFormValid || isSubmitting)
                     ? null
-                    : () async {
-                        setState(() {
-                          isSubmitting = true;
-                        });
-
-                        await _submit();
-
-                        if (mounted) {
-                          setState(() {
-                            isSubmitting = false;
-                          });
-                        }
-                      },
+                    : _submit,
                 child: isSubmitting
                     ? const SizedBox(
                         height: 20,
                         width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
                       )
                     : const Text("Ajukan"),
               ),
@@ -432,20 +508,33 @@ class _LeaveFormBottomSheetState extends ConsumerState<LeaveFormBottomSheet> {
 
   Widget _dateField(String? value, String hint) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 14,
+      ),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade300),
+        border: Border.all(
+          color: Colors.grey.shade300,
+        ),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            value ?? hint,
-            style: TextStyle(color: value == null ? Colors.grey : Colors.black),
+          Expanded(
+            child: Text(
+              value ?? hint,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: value == null ? Colors.grey : Colors.black,
+              ),
+            ),
           ),
 
-          const Icon(Icons.calendar_today, size: 18),
+          const Icon(
+            Icons.calendar_today,
+            size: 18,
+          ),
         ],
       ),
     );

@@ -65,6 +65,16 @@ class _BottomNavbarState extends ConsumerState<BottomNavbar> {
     );
   }
 
+  void _onPageChanged(int index) {
+    setState(() {
+      _currentIndex = index;
+    });
+
+    if (index == 3) {
+      OfflineQueueScreen.showQueueInfo(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
@@ -78,14 +88,20 @@ class _BottomNavbarState extends ConsumerState<BottomNavbar> {
       extendBody: true,
       backgroundColor: const Color(0xffF8FAFC),
 
+      // body: PageView(
+      //   controller: _pageController,
+      //   physics: const BouncingScrollPhysics(),
+      //   onPageChanged: (index) {
+      //     setState(() {
+      //       _currentIndex = index;
+      //     });
+      //   },
+      //   children: _pages,
+      // ),
       body: PageView(
         controller: _pageController,
         physics: const BouncingScrollPhysics(),
-        onPageChanged: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
+        onPageChanged: _onPageChanged,
         children: _pages,
       ),
 

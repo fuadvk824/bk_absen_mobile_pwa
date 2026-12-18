@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:bk_absen/core/network/dio_client.dart';
 import 'package:bk_absen/core/storage/cache_service.dart';
 import 'package:bk_absen/model/check_in_out_model.dart';
-import 'package:bk_absen/model/user_model.dart';
 import 'package:bk_absen/offline/models/offline_attendance_model.dart';
 import 'package:bk_absen/offline/repository/offline_repository.dart';
 import 'package:dio/dio.dart';
@@ -63,25 +62,6 @@ class AttendanceRepository {
     await offlineRepo.save(data);
   }
 
-  Future<UserModel?> getUser() async {
-    try {
-      final res = await DioClient.dio.get('/me');
-      final data = Map<String, dynamic>.from(res.data);
-
-      await CacheService.write("home_user", data);
-
-      return UserModel.fromJson(data);
-    } catch (_) {
-      final cache = CacheService.read("home_user");
-
-      if (cache == null) {
-        return null;
-      }
-
-      return UserModel.fromJson(Map<String, dynamic>.from(cache));
-    }
-  }
-
   Future<CheckInOutModel?> getToday() async {
     final now = DateTime.now();
 
@@ -92,7 +72,9 @@ class AttendanceRepository {
 
     try {
       final res = await DioClient.dio.get('/attendance');
-      final data = Map<String, dynamic>.from(res.data['data'] ?? res.data);
+      final rawData = res.data['data'] ?? res.data;
+      final data = Map<String, dynamic>.from(rawData);
+
       final attendance = CheckInOutModel.fromJson(data);
       final attendanceDate = attendance.tanggal.toString().split(' ').first;
 
@@ -107,6 +89,7 @@ class AttendanceRepository {
           "has_shift": attendance.hasShift,
           "limit_late": attendance.limitLate,
           "is_schedule_ready": attendance.isScheduleReady,
+          "is_submit_holiday": attendance.isSubmitHoliday,
         });
 
         return attendance;
@@ -122,6 +105,7 @@ class AttendanceRepository {
         hasShift: attendance.hasShift,
         limitLate: attendance.limitLate,
         isScheduleReady: attendance.isScheduleReady,
+        isSubmitHoliday: attendance.isSubmitHoliday,
       );
     } catch (e) {
       final cache = CacheService.read("attendance_today");
@@ -144,6 +128,7 @@ class AttendanceRepository {
           hasShift: cacheMap['has_shift'] ?? true,
           limitLate: null,
           isScheduleReady: cacheMap['is_schedule_ready'] ?? false,
+          isSubmitHoliday: cacheMap['is_submit_holiday'] ?? false,
         );
       }
 

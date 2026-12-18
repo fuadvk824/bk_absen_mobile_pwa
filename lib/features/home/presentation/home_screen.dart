@@ -99,10 +99,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     return box.isNotEmpty && _serverAvailable;
   }
 
-  bool _shouldShowHolidayReminder() {
+  // bool _shouldShowHolidayReminder() {
+  //   final day = DateTime.now().day;
+
+  //   return day >= 21 && day <= 24;
+  // }
+  bool _shouldShowHolidayReminder(bool isSubmitHoliday) {
     final day = DateTime.now().day;
 
-    return day >= 21 && day <= 24;
+    return day >= 20 && day <= 24 && !isSubmitHoliday;
   }
 
   Future<void> _handleActionTap() async {
@@ -233,6 +238,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final isOff = state.attendance?.isOff ?? false;
     final hasShift = state.attendance?.hasShift ?? true;
     final isScheduleReady = state.attendance?.isScheduleReady ?? false;
+    final isSubmitHoliday = state.attendance?.isSubmitHoliday ?? false;
 
     final date = DateFormat(
       'EEEE, dd MMMM yyyy',
@@ -257,9 +263,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       body: ValueListenableBuilder<Box<OfflineAttendanceModel>>(
         valueListenable: _offlineBox.listenable(),
         builder: (context, box, _) {
-       
+          // final showHolidayReminder =
+          //     _shouldShowHolidayReminder() && !_isHolidayReminderDismissed;
           final showHolidayReminder =
-              _shouldShowHolidayReminder() && !_isHolidayReminderDismissed;
+              _shouldShowHolidayReminder(isSubmitHoliday) &&
+              !_isHolidayReminderDismissed;
 
           final showRefreshDialog =
               _shouldShowRefreshBanner(box) &&
@@ -272,7 +280,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 bottom: false,
                 child: RefreshIndicator(
                   onRefresh: _handleRefresh,
-                  
+
                   child: CustomScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     slivers: [
@@ -365,12 +373,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         'Kami mengingatkan Anda untuk segera '
                         'melakukan pengajuan hari libur melalui '
                         'menu Kategori pada bagian Jadwal Libur.\n\n'
-                        'Pastikan pengajuan hari libur Anda sudah '
-                        'dilakukan sebelum batas waktu yang ditentukan.',
+                        'Pastikan pengajuan hari libur Anda sudah lengkap (4 hari libur) dan dilakukan sebelum batas waktu yang ditentukan',
                     infoTitle: 'Batas Waktu Pengajuan',
                     infoDescription:
-                        'Pengajuan hari libur paling lambat dilakukan '
-                        'pada tanggal 24 setiap bulannya.\n\n'
+                        'Pengajuan hari libur dilakukan mulai '
+                        'tanggal 20 - 24 setiap bulannya.\n\n'
                         'Mohon segera lakukan pengajuan agar jadwal '
                         'hari libur Anda dapat diproses tepat waktu.',
                     onClose: () {

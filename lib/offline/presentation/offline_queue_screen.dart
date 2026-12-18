@@ -12,24 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class OfflineQueueScreen extends ConsumerStatefulWidget {
   const OfflineQueueScreen({super.key});
 
-  @override
-  ConsumerState<OfflineQueueScreen> createState() => _OfflineQueueScreenState();
-}
-
-class _OfflineQueueScreenState extends ConsumerState<OfflineQueueScreen> {
-  bool _isSyncing = false;
-
-  @override
-  void initState() {
-    super.initState();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _showQueueInfoDialog();
-    });
-  }
-
-  void _showQueueInfoDialog() {
+  static void showQueueInfo(BuildContext context) {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -56,6 +39,13 @@ class _OfflineQueueScreenState extends ConsumerState<OfflineQueueScreen> {
       ),
     );
   }
+
+  @override
+  ConsumerState<OfflineQueueScreen> createState() => _OfflineQueueScreenState();
+}
+
+class _OfflineQueueScreenState extends ConsumerState<OfflineQueueScreen> {
+  bool _isSyncing = false;
 
   Future<void> _handleSync() async {
     if (_isSyncing) return;

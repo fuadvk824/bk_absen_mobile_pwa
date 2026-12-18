@@ -32,19 +32,6 @@ class LeaveItemWidget extends StatelessWidget {
         throw Exception('URL file tidak valid');
       }
 
-      /*
-       * Flutter Web / PWA:
-       *
-       * Langsung buka file menggunakan browser,
-       * sama seperti tombol download pada LeavePdf.
-       *
-       * Tidak menggunakan:
-       * - File()
-       * - path_provider
-       * - open_filex
-       * - SfPdfViewer
-       */
-
       final launched = await launchUrl(uri, webOnlyWindowName: '_blank');
 
       if (!launched) {

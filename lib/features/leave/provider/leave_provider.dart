@@ -8,12 +8,19 @@ import 'package:bk_absen/features/leave/data/leave_repository.dart';
 
 final leaveRepositoryProvider = Provider((ref) => LeaveRepository());
 
-final leaveCategoryProvider = FutureProvider<List<LeaveCategoryModel>>((
-  ref,
-) async {
-  final repo = ref.read(leaveRepositoryProvider);
-  return repo.fetchCategories();
+final leavePeriodProvider = Provider<LeavePeriod>((ref) {
+  return LeavePeriod.fromNow();
 });
+
+final leaveCategoryProvider =
+    FutureProvider.family<List<LeaveCategoryModel>, String>((
+      ref,
+      startDate,
+    ) async {
+      final repo = ref.read(leaveRepositoryProvider);
+
+      return repo.fetchCategories(startDate: startDate);
+    });
 
 class LeaveState {
   final List<LeaveModel> data;
@@ -41,6 +48,46 @@ class LeaveState {
       error: error,
     );
   }
+}
+
+class LeavePeriod {
+  final DateTime startDate;
+  final DateTime endDate;
+  final DateTime initialDate;
+
+  const LeavePeriod({
+    required this.startDate,
+    required this.endDate,
+    required this.initialDate,
+  });
+
+  factory LeavePeriod.fromNow() {
+    final now = DateTime.now();
+
+    final targetYear = now.month == 12 && now.day >= 21
+        ? now.year + 1
+        : now.year;
+
+    final start = DateTime(targetYear, 1, 1);
+    final end = DateTime(targetYear, 12, 20);
+
+    final initial = now.isBefore(start)
+        ? start
+        : now.isAfter(end)
+        ? end
+        : now;
+
+    return LeavePeriod(startDate: start, endDate: end, initialDate: initial);
+  }
+
+  String formatDate(DateTime date) {
+    return '${date.year}-'
+        '${date.month.toString().padLeft(2, '0')}-'
+        '${date.day.toString().padLeft(2, '0')}';
+  }
+
+  String get startDateString => formatDate(startDate);
+  String get endDateString => formatDate(endDate);
 }
 
 final leaveProvider = StateNotifierProvider<LeaveNotifier, LeaveState>(
@@ -89,7 +136,7 @@ class LeaveNotifier extends StateNotifier<LeaveState> {
       );
 
       await load();
-       return message;
+      return message;
     } catch (e) {
       throw Exception(e.toString());
     }

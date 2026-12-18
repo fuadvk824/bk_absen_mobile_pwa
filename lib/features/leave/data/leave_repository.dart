@@ -17,9 +17,15 @@ class LeaveRepository {
     }
   }
 
-  Future<List<LeaveCategoryModel>> fetchCategories() async {
+  Future<List<LeaveCategoryModel>> fetchCategories({
+    required String startDate,
+  }) async {
     try {
-      final res = await DioClient.dio.get('/leave-categories');
+      final res = await DioClient.dio.get(
+        '/leave-categories',
+        queryParameters: {'start_date': startDate},
+      );
+
       final data = res.data['data'] as List;
 
       return data.map((e) => LeaveCategoryModel.fromJson(e)).toList();

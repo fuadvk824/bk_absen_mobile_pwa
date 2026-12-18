@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:bk_absen/features/offday/provider/offday_provider.dart';
+import 'package:bk_absen/utils/app_colors.dart';
 
 class OffdaySubmitButton extends StatelessWidget {
   const OffdaySubmitButton({
@@ -19,6 +20,10 @@ class OffdaySubmitButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: state.isSubmitting ? null : onPressed,
         style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.6),
+          elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),

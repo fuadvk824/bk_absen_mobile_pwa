@@ -25,6 +25,9 @@ class OffdayScreen extends ConsumerStatefulWidget {
 class _OffdayScreenState extends ConsumerState<OffdayScreen> {
   late DateTime _focusedDay;
   DateTime? _selectedDay;
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _submitSectionKey = GlobalKey();
+  final FocusNode _reasonFocusNode = FocusNode();
 
   final TextEditingController _reasonController = TextEditingController();
 
@@ -35,12 +38,41 @@ class _OffdayScreenState extends ConsumerState<OffdayScreen> {
     final now = DateTime.now();
     _focusedDay = DateTime(now.year, now.month, now.day);
     _selectedDay = _focusedDay;
+
+    _reasonFocusNode.addListener(() {
+      if (_reasonFocusNode.hasFocus && mounted) {
+        Future.delayed(const Duration(milliseconds: 350), () {
+          if (!mounted || !_reasonFocusNode.hasFocus) return;
+
+          _scrollToSubmitSection();
+        });
+      }
+    });
   }
 
   @override
   void dispose() {
+    _reasonFocusNode.dispose();
     _reasonController.dispose();
+    _scrollController.dispose();
     super.dispose();
+  }
+
+  void _scrollToSubmitSection() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      final keyContext = _submitSectionKey.currentContext;
+
+      if (keyContext == null) return;
+
+      Scrollable.ensureVisible(
+        keyContext,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeInOut,
+        alignment: 1,
+      );
+    });
   }
 
   @override
@@ -68,7 +100,7 @@ class _OffdayScreenState extends ConsumerState<OffdayScreen> {
               ),
             ),
             const SizedBox(width: 6),
-            const OffdayInfo(), 
+            const OffdayInfo(),
           ],
         ),
 
@@ -85,11 +117,14 @@ class _OffdayScreenState extends ConsumerState<OffdayScreen> {
                   await notifier.load(year: _focusedDay.year);
                 },
                 child: ListView(
-                  padding: EdgeInsets.only(
+                  controller: _scrollController,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.only(
                     left: 16,
                     right: 16,
                     top: 16,
-                    bottom: MediaQuery.of(context).viewInsets.bottom,
+                    bottom: 24,
                   ),
                   children: [
                     OffdayCalendar(
@@ -123,13 +158,23 @@ class _OffdayScreenState extends ConsumerState<OffdayScreen> {
                     if (state.selectedChanges.isNotEmpty) ...[
                       const SizedBox(height: 20),
 
-                      OffdayReasonField(controller: _reasonController),
+                      Container(
+                        key: _submitSectionKey,
+                        child: Column(
+                          children: [
+                            OffdayReasonField(
+                              controller: _reasonController,
+                              focusNode: _reasonFocusNode,
+                            ),
 
-                      const SizedBox(height: 16),
+                            const SizedBox(height: 16),
 
-                      OffdaySubmitButton(
-                        state: state,
-                        onPressed: () => _submit(context, notifier),
+                            OffdaySubmitButton(
+                              state: state,
+                              onPressed: () => _submit(context, notifier),
+                            ),
+                          ],
+                        ),
                       ),
 
                       const SizedBox(height: 24),

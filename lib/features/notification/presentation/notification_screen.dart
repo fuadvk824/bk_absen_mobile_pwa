@@ -41,7 +41,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
         );
         break;
 
-      case 'letter':
+      case 'sp':
         Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const LetterScreen(title: 'SP')),
