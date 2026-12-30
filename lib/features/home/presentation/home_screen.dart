@@ -99,11 +99,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     return box.isNotEmpty && _serverAvailable;
   }
 
-  // bool _shouldShowHolidayReminder() {
-  //   final day = DateTime.now().day;
-
-  //   return day >= 21 && day <= 24;
-  // }
   bool _shouldShowHolidayReminder(bool isSubmitHoliday) {
     final day = DateTime.now().day;
 
@@ -373,13 +368,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         'Kami mengingatkan Anda untuk segera '
                         'melakukan pengajuan hari libur melalui '
                         'menu Kategori pada bagian Jadwal Libur.\n\n'
-                        'Pastikan pengajuan hari libur Anda sudah lengkap (4 hari libur) dan dilakukan sebelum batas waktu yang ditentukan',
-                    infoTitle: 'Batas Waktu Pengajuan',
+                        'Pastikan pengajuan sudah dilakukan sebelum '
+                        'pergantian periode agar Anda dapat melakukan '
+                        'absensi pada periode berikutnya.',
+                    infoTitle: 'Ketentuan Pengajuan',
                     infoDescription:
-                        'Pengajuan hari libur dilakukan mulai '
-                        'tanggal 20 - 24 setiap bulannya.\n\n'
-                        'Mohon segera lakukan pengajuan agar jadwal '
-                        'hari libur Anda dapat diproses tepat waktu.',
+                        'Setiap karyawan wajib mengajukan minimal '
+                        '4 hari libur sebelum tanggal 25 setiap periodenya.',
                     onClose: () {
                       setState(() {
                         _isHolidayReminderDismissed = true;

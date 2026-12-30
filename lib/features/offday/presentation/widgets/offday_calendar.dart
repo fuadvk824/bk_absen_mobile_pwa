@@ -125,11 +125,13 @@ class OffdayCalendar extends StatelessWidget {
       ToastHelper.info(
         context,
         message:
-            'Pengajuan perubahan jadwal libur hanya dibuka tanggal 21-24 setiap bulan.',
+            'Jadwal kerja untuk periode pengajuan belum tersedia. '
+            'Silakan tunggu sampai jadwal dibuat.',
       );
 
       return;
     }
+
     if (!notifier.canSelectOffday(day)) {
       ToastHelper.warning(
         context,
@@ -159,8 +161,6 @@ class OffdayCalendar extends StatelessWidget {
   Widget build(BuildContext context) {
     final periodStart = DateTime.parse(state.periodStart);
     final periodEnd = DateTime.parse(state.periodEnd);
-
-    
 
     return Container(
       padding: const EdgeInsets.only(top: 8, bottom: 8),

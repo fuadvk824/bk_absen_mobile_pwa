@@ -20,7 +20,7 @@ class CheckInOutModel {
     this.limitLate,
     this.hasShift = false,
     this.isScheduleReady = false,
-     this.isSubmitHoliday = false,
+    this.isSubmitHoliday = false,
   });
 
   factory CheckInOutModel.fromJson(Map<String, dynamic> json) {
@@ -34,7 +34,7 @@ class CheckInOutModel {
       limitLate: json['limit_late'],
       hasShift: json['has_shift'] ?? false,
       isScheduleReady: json['is_schedule_ready'] ?? false,
-       isSubmitHoliday: json['is_submit_holiday'] ?? false,
+      isSubmitHoliday: json['is_submit_holiday'] ?? false,
     );
   }
 
@@ -49,7 +49,7 @@ class CheckInOutModel {
       'limit_late': limitLate,
       'has_shift': hasShift,
       'is_schedule_ready': isScheduleReady,
-       'is_submit_holiday': isSubmitHoliday,
+      'is_submit_holiday': isSubmitHoliday,
     };
   }
 }

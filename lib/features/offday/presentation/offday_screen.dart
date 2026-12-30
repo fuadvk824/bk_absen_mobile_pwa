@@ -12,6 +12,7 @@ import 'package:bk_absen/features/offday/presentation/widgets/offday_reason_fiel
 import 'package:bk_absen/features/offday/presentation/widgets/offday_submit_button.dart';
 import 'package:bk_absen/features/offday/presentation/widgets/selected_offday_list.dart';
 import 'package:bk_absen/features/offday/provider/offday_provider.dart';
+import 'package:intl/intl.dart';
 
 class OffdayScreen extends ConsumerStatefulWidget {
   final String title;
@@ -145,6 +146,12 @@ class _OffdayScreenState extends ConsumerState<OffdayScreen> {
                       },
                     ),
 
+                    const SizedBox(height: 14),
+
+                    _OffdayPeriodInfo(state: state),
+
+                    const SizedBox(height: 20),
+
                     const SizedBox(height: 20),
                     const OffdayLegend(),
                     const SizedBox(height: 24),
@@ -250,5 +257,97 @@ class _OffdayScreenState extends ConsumerState<OffdayScreen> {
         );
       }
     }
+  }
+}
+
+class _OffdayPeriodInfo extends StatelessWidget {
+  const _OffdayPeriodInfo({required this.state});
+
+  final OffdayState state;
+
+  String _formatDate(String date) {
+    try {
+      return DateFormat('dd MMMM yyyy', 'id_ID').format(DateTime.parse(date));
+    } catch (_) {
+      return date;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasPeriod =
+        state.periodStart.isNotEmpty && state.periodEnd.isNotEmpty;
+
+    final title = !state.canSubmit
+        ? 'Pengajuan Belum Tersedia'
+        : state.isNextPeriod
+        ? 'Pengajuan Periode Berikutnya'
+        : 'Pengajuan Periode Berjalan';
+
+    final description = !state.canSubmit
+        ? 'Jadwal kerja untuk periode pengajuan belum tersedia. '
+              'Silakan tunggu sampai jadwal kerja dibuat.'
+        : 'Anda dapat mengajukan perubahan jadwal libur '
+              'untuk periode ini.';
+
+    final color = !state.canSubmit ? Colors.orange : Colors.green;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .07),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: .25)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            !state.canSubmit
+                ? Icons.info_outline
+                : Icons.calendar_month_outlined,
+            color: color,
+            size: 22,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: color,
+                  ),
+                ),
+                if (hasPeriod) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    '${_formatDate(state.periodStart)} - '
+                    '${_formatDate(state.periodEnd)}',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 5),
+                Text(
+                  description,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.4,
+                    color: Colors.grey.shade700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

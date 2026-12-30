@@ -139,7 +139,7 @@ class _OfflineQueueScreenState extends ConsumerState<OfflineQueueScreen> {
                     )
                   : const Icon(Icons.sync_rounded, size: 20),
               label: Text(
-                _isSyncing ? 'Menyinkronkan...' : 'Sinkronkan',
+                _isSyncing ? 'Menyinkronkan...' : 'Sinkronkann',
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,

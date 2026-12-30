@@ -1,3 +1,4 @@
+
 import 'package:bk_absen/core/network/dio_client.dart';
 import 'package:bk_absen/model/colleague_pending_request_model.dart';
 import 'package:bk_absen/model/colleague_schedule_model.dart';
@@ -11,7 +12,9 @@ class OffdayResponse {
 
   final String periodStart;
   final String periodEnd;
+
   final bool canSubmit;
+  final bool isNextPeriod;
 
   OffdayResponse({
     required this.data,
@@ -20,6 +23,7 @@ class OffdayResponse {
     required this.periodStart,
     required this.periodEnd,
     required this.canSubmit,
+    required this.isNextPeriod,
   });
 }
 
@@ -27,7 +31,10 @@ class OffdayRequestResponse {
   final int total;
   final String message;
 
-  OffdayRequestResponse({required this.total, required this.message});
+  OffdayRequestResponse({
+    required this.total,
+    required this.message,
+  });
 }
 
 class OffdayRepository {
@@ -42,7 +49,9 @@ class OffdayRepository {
 
       final data = (responseData['data'] as List? ?? [])
           .map(
-            (e) => OffdayScheduleModel.fromJson(Map<String, dynamic>.from(e)),
+            (e) => OffdayScheduleModel.fromJson(
+              Map<String, dynamic>.from(e),
+            ),
           )
           .toList();
 
@@ -54,6 +63,7 @@ class OffdayRepository {
                 ),
               )
               .toList();
+
       final colleaguePendingRequests =
           (responseData['colleague_pending_offday_requests'] as List? ?? [])
               .map(
@@ -70,6 +80,7 @@ class OffdayRepository {
         periodStart: responseData['period_start']?.toString() ?? '',
         periodEnd: responseData['period_end']?.toString() ?? '',
         canSubmit: responseData['can_submit'] == true,
+        isNextPeriod: responseData['is_next_period'] == true,
       );
     } on DioException catch (e) {
       throw Exception(
@@ -85,7 +96,10 @@ class OffdayRepository {
     try {
       final response = await DioClient.dio.post(
         '/offday/requests',
-        data: {'reason': reason, 'changes': changes},
+        data: {
+          'reason': reason,
+          'changes': changes,
+        },
       );
 
       final responseData = response.data;
@@ -95,7 +109,9 @@ class OffdayRepository {
         message: responseData['message'] ?? 'Berhasil',
       );
     } on DioException catch (e) {
-      throw Exception(e.response?.data?['message'] ?? 'Failed submit offday');
+      throw Exception(
+        e.response?.data?['message'] ?? 'Failed submit offday',
+      );
     }
   }
 
@@ -108,7 +124,9 @@ class OffdayRepository {
       final data = response.data;
 
       if (data is Map && data['success'] != true) {
-        throw Exception(data['message'] ?? 'Gagal menghapus pengajuan.');
+        throw Exception(
+          data['message'] ?? 'Gagal menghapus pengajuan.',
+        );
       }
     } on DioException catch (e) {
       throw Exception(

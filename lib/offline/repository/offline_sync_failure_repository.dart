@@ -22,4 +22,8 @@ class OfflineSyncFailureRepository {
   Future<int> countPending() async {
     return box.length;
   }
+
+  Future<void> clear() async {
+    await box.clear();
+  }
 }

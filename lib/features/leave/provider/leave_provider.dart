@@ -64,7 +64,7 @@ class LeavePeriod {
   factory LeavePeriod.fromNow() {
     final now = DateTime.now();
 
-    final targetYear = now.month == 12 && now.day >= 21
+    final targetYear = now.month == 12 && now.day >= 20
         ? now.year + 1
         : now.year;
 

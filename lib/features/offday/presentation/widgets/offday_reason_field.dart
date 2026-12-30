@@ -30,9 +30,7 @@ class OffdayReasonField extends StatelessWidget {
         TextField(
           controller: controller,
           focusNode: focusNode,
-
-          // Memastikan keyboard bisa dipanggil kembali
-          // setiap kali kolom disentuh.
+ 
           onTap: () {
             if (!focusNode.hasFocus) {
               focusNode.requestFocus();
